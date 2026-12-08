@@ -135,8 +135,14 @@
     if (history.length > 1) history.back();
   }
 
+  function keyOf(e) {
+    if (e.keyCode) return e.keyCode;
+    var map = { ArrowLeft: 37, ArrowRight: 39, ArrowUp: 38, ArrowDown: 40, Enter: 13 };
+    return map[e.key] || 0;
+  }
+
   document.addEventListener('keydown', function (e) {
-    var k = e.keyCode;
+    var k = keyOf(e);
     var back = k === 10009 || e.key === 'GoBack' || e.key === 'BrowserBack';
 
     if (back) { e.preventDefault(); e.stopPropagation(); backKey(); return; }
