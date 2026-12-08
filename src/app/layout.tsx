@@ -43,6 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Providers>{children}</Providers>
+        {/* 电视遥控器导航（对手机/PC 无副作用：仅监听电视专有键码 10009） */}
+        <script src="/tv-nav.js" defer></script>
       </body>
     </html>
   );
