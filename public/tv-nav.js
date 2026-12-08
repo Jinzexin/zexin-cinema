@@ -116,22 +116,23 @@
     if (!list.length) return;
     var el = marked && list.indexOf(marked) !== -1 ? marked : (list[lastIdx] || list[0]);
     if (!el) return;
-    var card = el.closest('.card');
-    var isMultiCard = !!(card && card.querySelector('button'));
+    // 多源卡的点击层带 aria-expanded（展开前也存在）；用有无 button 判断会漏掉未展开状态
+    var isMultiCard = el.getAttribute && el.getAttribute('aria-expanded') !== null;
     el.click();
     if (isMultiCard) {
-      // React 渲染是异步的：稍后把锚点移到该卡第一个来源按钮
+      // React 展开渲染是异步的：稍后把锚点移到本卡区域内的第一个来源按钮
       setTimeout(function () {
-        var cardNow = el.isConnected ? el.closest('.card') : null;
-        if (!cardNow) { clearMark(); return; }
-        var btn = cardNow.querySelector('button');
-        if (btn) {
-          var l2 = activeList();
-          var bi = l2.indexOf(btn);
-          if (bi >= 0) lastIdx = bi;
+        if (marked !== el) return; // 用户已按了别的键，不抢焦点
+        var l2 = activeList();
+        for (var i = 0; i < l2.length; i++) {
+          var b = l2[i];
+          if (b.tagName === 'BUTTON' && el.compareDocumentPosition(b) & 4 /* FOLLOWING */) {
+            lastIdx = i;
+            break;
+          }
         }
         clearMark();
-      }, 60);
+      }, 80);
     }
   }
 
