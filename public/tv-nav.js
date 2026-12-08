@@ -113,18 +113,25 @@
       return;
     }
     var list = activeList();
+    if (!list.length) return;
     var el = marked && list.indexOf(marked) !== -1 ? marked : (list[lastIdx] || list[0]);
-    if (el) {
-      el.click();
-      // 多源卡 OK 后 React 展开来源按钮：把锚点移到该卡第一个来源按钮，下一步直接在来源间移动
-      var card = el.closest('.card');
-      var firstBtn = card && card.querySelector('button');
-      if (firstBtn) {
-        var list2 = activeList();
-        var bi = list2.indexOf(firstBtn);
-        if (bi >= 0) lastIdx = bi;
+    if (!el) return;
+    var card = el.closest('.card');
+    var isMultiCard = !!(card && card.querySelector('button'));
+    el.click();
+    if (isMultiCard) {
+      // React 渲染是异步的：稍后把锚点移到该卡第一个来源按钮
+      setTimeout(function () {
+        var cardNow = el.isConnected ? el.closest('.card') : null;
+        if (!cardNow) { clearMark(); return; }
+        var btn = cardNow.querySelector('button');
+        if (btn) {
+          var l2 = activeList();
+          var bi = l2.indexOf(btn);
+          if (bi >= 0) lastIdx = bi;
+        }
         clearMark();
-      }
+      }, 60);
     }
   }
 
@@ -160,7 +167,7 @@
     if (back) { e.preventDefault(); e.stopPropagation(); backKey(); return; }
     if (liveListFocused()) return; // 直播页自带导航
 
-    if (k === 13) { okKey(); return; }
+    if (k === 13) { e.preventDefault(); e.stopPropagation(); okKey(); return; }
 
     var v = video();
     var onWatch = !!v && !document.querySelector('[role="dialog"]');
