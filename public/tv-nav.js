@@ -116,8 +116,13 @@
     var el = marked && list.indexOf(marked) !== -1 ? marked : (list[lastIdx] || list[0]);
     if (el) {
       el.click();
-      // 多源卡 OK 后 React 展开来源按钮：清掉自身标记，让下一次移动从来源按钮重新锚定
-      if (el.closest('.card') && el.closest('.card').querySelector('button')) {
+      // 多源卡 OK 后 React 展开来源按钮：把锚点移到该卡第一个来源按钮，下一步直接在来源间移动
+      var card = el.closest('.card');
+      var firstBtn = card && card.querySelector('button');
+      if (firstBtn) {
+        var list2 = activeList();
+        var bi = list2.indexOf(firstBtn);
+        if (bi >= 0) lastIdx = bi;
         clearMark();
       }
     }
