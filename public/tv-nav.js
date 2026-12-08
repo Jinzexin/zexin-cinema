@@ -72,6 +72,7 @@
   function move(dir) { // -1 左 / +1 右
     var list = activeList();
     if (!list.length) return;
+    if (marked && !marked.isConnected) { marked = null; } // React 重渲染后旧节点已脱离文档
     var i = marked ? list.indexOf(marked) : -1;
     if (i === -1) i = lastIdx < list.length ? lastIdx : 0;
     else i = Math.max(0, Math.min(list.length - 1, i + dir));
@@ -113,7 +114,13 @@
     }
     var list = activeList();
     var el = marked && list.indexOf(marked) !== -1 ? marked : (list[lastIdx] || list[0]);
-    if (el) { el.click(); }
+    if (el) {
+      el.click();
+      // 多源卡 OK 后 React 展开来源按钮：清掉自身标记，让下一次移动从来源按钮重新锚定
+      if (el.closest('.card') && el.closest('.card').querySelector('button')) {
+        clearMark();
+      }
+    }
   }
 
   function seek(sec) {
